@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🛍️ Om Services</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto;
+      background: linear-gradient(135deg, #0f172a 0%, #000 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      background-attachment: fixed;
+    }
+
+    .navbar {
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 3px solid #2563eb;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .navbar h1 {
+      font-size: 1.75rem;
+      color: #60a5fa;
+      text-shadow: 0 0 15px rgba(96, 165, 250, 0.3);
+    }
+
+    .navbar-info {
+      text-align: right;
+    }
+
+    .navbar-info p {
+      font-size: 0.9rem;
+      margin: 0.25rem 0;
+    }
+
+    .tabs {
+      display: flex;
+      background: #1a1a1a;
+      padding: 0.5rem;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #333;
+    }
+
+    .tab {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      min-width: 120px;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      border: 1px solid #333;
+      background: #222;
+      border-radius: 25px;
+      color: #aaa;
+      font-weight: 600;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transform: skewX(-20deg);
+      transition: 0.5s;
+    }
+
+    .tab:hover::before {
+      left: 150%;
+      transition: 0.7s ease-in-out;
+    }
+
+    .tab:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(37, 99, 235, 0.4);
+      color: #fff;
+      border-color: #3b82f6;
+    }
+
+    .tab:active {
+      transform: scale(0.95);
+    }
+
+    .tab.active {
+      color: #fff;
+      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+      border-color: #60a5fa;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+      animation: bubblePulse 2s infinite;
+    }
+
+    @keyframes bubblePulse {
+      0% {
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+      }
+
+      50% {
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+      }
+
+      100% {
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+      }
+    }
+
+    .lang-btn {
+      background: #222;
+      border: 1px solid #444;
+      color: #fff;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-right: 1rem;
+    }
+
+    .lang-btn:hover {
+      background: #333;
+      border-color: #666;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: rgba(26, 26, 26, 0.75);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+      border-color: rgba(96, 165, 250, 0.2);
+    }
+
+    .metric {
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .metric:hover {
+      transform: translateY(-5px) scale(1.03);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .metric p {
+      opacity: 0.9;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      font-size: 1.1rem;
+    }
+
+    .metric .value {
+      font-size: 2.8rem;
+      font-weight: 800;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem;
+      background: #2a2a2a;
+      border: 1px solid #444;
+      border-radius: 5px;
+      color: #fff;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-success {
+      background: #16a34a;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+    }
+
+    .btn-warning:hover {
+      background: #d97706;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .table th {
+      background: #2a2a2a;
+      padding: 0.75rem;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid #444;
+    }
+
+    .table td {
+      padding: 0.75rem;
+      border-bottom: 1px solid #333;
+    }
+
+    .table tr:hover {
+      background: #222;
+    }
+
+    .status {
+      padding: 0.25rem 0.75rem;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-paid {
+      background: #065f46;
+      color: #22c55e;
+    }
+
+    .status-pending {
+      background: #78350f;
+      color: #fbbf24;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #1a1a1a;
+      padding: 2rem;
+      border-radius: 8px;
+      max-width: 500px;
+      width: 90%;
+      border: 1px solid #333;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-content h2 {
+      margin-bottom: 1.5rem;
+      color: #60a5fa;
+    }
+
+    .invoice-preview {
+      background: #fff;
+      color: #000;
+      padding: 2rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+
+    .invoice-preview h3 {
+      color: #2563eb;
+      margin-bottom: 1rem;
+    }
+
+    .invoice-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+    }
+
+    .invoice-table th {
+      background: #f3f4f6;
+      padding: 0.75rem;
+      text-align: left;
+      border: 1px solid #d1d5db;
+    }
+
+    .invoice-table td {
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+    }
+
+    .item-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .item-list {
+      background: #2a2a2a;
+      padding: 1rem;
+      border-radius: 5px;
+      margin: 1rem 0;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #444;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .total-row {
+      font-weight: bold;
+      color: #60a5fa;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 2px solid #444;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @keyframes pageEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+        filter: blur(4px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    .page-transition {
+      animation: pageEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    h2 {
+      color: #60a5fa;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 10px rgba(96, 165, 250, 0.2);
+    }
+
+    h3 {
+      color: #a0aec0;
+      margin: 1rem 0 0.5rem 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const API = '/api';
+
+    const locale = {
+      en: {
+        dashboard: '📊 Dashboard', billing: '💳 Create Bill', customers: '👥 Customers', invoices: '📜 Invoices', settings: '⚙️ Settings',
+        todayRev: 'Today Revenue', pendingAmt: 'Pending', custCount: 'Customers', invCount: 'Invoices', topCust: 'Top Customers',
+        selCust: '-- Select Customer --', addCust: '+ Add Customer', addItems: 'Add Items', itemName: 'Item name', price: 'Price', qty: 'Qty',
+        addItemBtn: 'Add Item', createPending: '⏳ Pending', createPaid: '✅ Paid', rmv: 'Remove', total: 'Total',
+        del: 'Delete', pending: 'Pending', view: 'View', markPaid: 'Mark Paid', markPending: 'Mark Pending', noInv: 'No invoices',
+        name: 'Name', phone: 'Phone', add: 'Add', cancel: 'Cancel', close: 'Close', dl: '📥 Download', reminder: '📱 Reminder', confirmDelCust: 'Delete customer? All their transactions will remain but customer record removed.',
+        ownerInfo: 'Owner Information', shopInfo: 'Shop',
+        invoiceTxt: 'Invoice', amountTxt: 'Amount', custTxt: 'Customer'
+      },
+      mr: {
+        dashboard: '📊 डॅशबोर्ड', billing: '💳 बिल तयार करा', customers: '👥 ग्राहक', invoices: '📜 पावत्या', settings: '⚙️ सेटिंग्ज',
+        todayRev: 'आजची कमाई', pendingAmt: 'प्रलंबित रक्कम', custCount: 'एकूण ग्राहक', invCount: 'एकूण पावत्या', topCust: 'मुख्य ग्राहक',
+        selCust: '-- ग्राहक निवडा --', addCust: '+ ग्राहक जोडा', addItems: 'वस्तू जोडा', itemName: 'वस्तूचे नाव', price: 'किंमत', qty: 'नग',
+        addItemBtn: 'वस्तू जोडा', createPending: '⏳ प्रलंबित', createPaid: '✅ जमा', rmv: 'कमी करा', total: 'एकूण',
+        del: 'हटवा', pending: 'प्रलंबित', view: 'पहा', markPaid: 'जमा करा', markPending: 'प्रलंबित करा', noInv: 'कोणतीही पावती नाही',
+        name: 'नाव', phone: 'फोन नंबर', add: 'जोडा', cancel: 'रद्द करा', close: 'बंद करा', dl: '📥 डाउनलोड', reminder: '📱 स्मरणपत्र', confirmDelCust: 'ग्राहक हटवायचा? त्याच्या सर्व पावत्या राहतील.',
+        ownerInfo: 'मालकाची माहिती', shopInfo: 'दुकान',
+        invoiceTxt: 'पावती', amountTxt: 'रक्कम', custTxt: 'ग्राहक'
+      }
+    };
+
+    function App() {
+      const [lang, setLang] = React.useState('en');
+      const t = locale[lang];
+      const [tab, setTab] = React.useState('dashboard');
+      const [customers, setCustomers] = React.useState([]);
+      const [transactions, setTransactions] = React.useState([]);
+      const [dashboard, setDashboard] = React.useState(null);
+      const [showModal, setShowModal] = React.useState(false);
+      const [selectedCustomer, setSelectedCustomer] = React.useState(null);
+      const [billItems, setBillItems] = React.useState([]);
+      const [invoiceModal, setInvoiceModal] = React.useState(null);
+
+      const [customerForm, setCustomerForm] = React.useState({ name: '', phone: '' });
+      const [itemForm, setItemForm] = React.useState({ name: '', price: '', qty: '1' });
+
+      React.useEffect(() => {
+        loadData();
+        const interval = setInterval(loadData, 2000);
+        return () => clearInterval(interval);
+      }, []);
+
+      const loadData = async () => {
+        try {
+          const [c, t, d] = await Promise.all([
+            fetch(`${API}/customers`).then(r => r.json()),
+            fetch(`${API}/transactions`).then(r => r.json()),
+            fetch(`${API}/dashboard`).then(r => r.json())
+          ]);
+          setCustomers(c);
+          setTransactions(t);
+          setDashboard(d);
+        } catch (e) { console.log('Error loading data'); }
+      };
+
+      const addCustomer = async (e) => {
+        e.preventDefault();
+        if (!customerForm.name || !customerForm.phone) return alert('Fill all fields');
+        await fetch(`${API}/customers`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(customerForm)
+        });
+        setCustomerForm({ name: '', phone: '' });
+        setShowModal(false);
+        loadData();
+      };
+
+      const addItem = () => {
+        if (!itemForm.name || !itemForm.price) return;
+        const qty = parseInt(itemForm.qty) || 1;
+        const price = parseFloat(itemForm.price);
+        setBillItems([...billItems, {
+          id: Date.now(),
+          name: itemForm.name,
+          price,
+          quantity: qty,
+          total: price * qty
+        }]);
+        setItemForm({ name: '', price: '', qty: '1' });
+      };
+
+      const createInvoice = async (status) => {
+        if (!selectedCustomer || billItems.length === 0) return alert('Select customer and add items');
+        const total = billItems.reduce((s, i) => s + i.total, 0);
+        const res = await fetch(`${API}/transactions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerId: selectedCustomer._id,
+            customerName: selectedCustomer.name,
+            customerPhone: selectedCustomer.phone,
+            items: billItems,
+            totalAmount: total,
+            status
+          })
+        });
+        const invoice = await res.json();
+        setInvoiceModal(invoice);
+        setBillItems([]);
+        setSelectedCustomer(null);
+        loadData();
+
+        const itemsList = invoice.items.map(i => '%E2%80%A2 ' + encodeURIComponent(i.name) + ' (Qty: ' + i.quantity + ')').join('%0A');
+        const msg = `*Computer Generated*%0A%0AHi ${encodeURIComponent(invoice.customerName)},%0A%0AYour Purchase Details:%0A${itemsList}%0A%0A*Date:* ${encodeURIComponent(new Date().toLocaleDateString())}%0A*Amount:* ₹${invoice.totalAmount.toFixed(2)}%0A*Status:* ${status === 'paid' ? 'PAID' : 'PENDING'}%0A%0A${status === 'pending' ? 'Please clear the pending payment at your earliest convenience.%0A%0A' : ''}Respectfully,%0A*Om Services*`;
+
+        window.open(`https://wa.me/91${invoice.customerPhone}?text=${msg}`, '_blank');
+      };
+
+      const changeStatus = async (id, newStatus) => {
+        await fetch(`${API}/transactions/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        loadData();
+      };
+
+      const deleteCustomer = async (id) => {
+        if (!confirm(t.confirmDelCust)) return;
+        await fetch(`${API}/customers/${id}`, { method: 'DELETE' });
+        loadData();
+      };
+
+      const deleteInvoice = async (id) => {
+        if (!confirm(t.del + '?')) return;
+        await fetch(`${API}/transactions/${id}`, { method: 'DELETE' });
+        loadData();
+      };
+
+      const downloadInvoice = (invoice) => {
+        const html = `<html><body style="font-family:Arial; padding:20px">
+          <h2 style="color:#2563eb; text-align:center">🛍️ Om Services</h2>
+          <p><b>Invoice:</b> ${invoice.invoiceNumber}</p>
+          <p><b>Date:</b> ${new Date(invoice.dateTime).toLocaleDateString()}</p>
+          <p><b>Customer:</b> ${invoice.customerName} (${invoice.customerPhone})</p>
+          <table style="width:100%; border-collapse:collapse; margin:20px 0">
+            <tr style="background:#f0f0f0">
+              <th style="border:1px solid #ccc; padding:8px">Item</th>
+              <th style="border:1px solid #ccc; padding:8px">Qty</th>
+              <th style="border:1px solid #ccc; padding:8px">Price</th>
+              <th style="border:1px solid #ccc; padding:8px">Total</th>
+            </tr>
+            ${invoice.items.map(i => `<tr><td style="border:1px solid #ccc; padding:8px">${i.name}</td><td style="border:1px solid #ccc; padding:8px">${i.quantity}</td><td style="border:1px solid #ccc; padding:8px">₹${i.price}</td><td style="border:1px solid #ccc; padding:8px">₹${i.total.toFixed(2)}</td></tr>`).join('')}
+          </table>
+          <p style="font-size:1.3rem; font-weight:bold">Total: ₹${invoice.totalAmount.toFixed(2)}</p>
+          <p><b>Status:</b> ${invoice.status === 'paid' ? '✅ PAID' : '⏳ PENDING'}</p>
+          <hr>
+          <p style="font-size:0.8rem; color:#666">Owner: Sunil Sukhdev Hadmode | WhatsApp: 9011191917</p>
+          <p style="font-size:0.8rem; color:#666">© All Rights Reserved. | Team Alum</p>
+        </body></html>`;
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = invoice.invoiceNumber + '.html';
+        a.click();
+      };
+
+      const getTotal = () => billItems.reduce((s, i) => s + i.total, 0);
+
+      return (
+        <div>
+          <div className="navbar">
+            <h1>🛍️ Om Services</h1>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <button className="lang-btn" onClick={() => setLang(lang === 'en' ? 'mr' : 'en')}>
+                {lang === 'en' ? 'मराठीत पहा' : 'View in English'}
+              </button>
+              <div className="navbar-info">
+                <p style={{ fontWeight: 'bold' }}>Sunil Sukhdev Hadmode</p>
+                <p>9011191917</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="tabs">
+            {['dashboard', 'billing', 'customers', 'invoices', 'settings'].map(tabName => (
+              <button key={tabName} className={`tab ${tab === tabName ? 'active' : ''}`} onClick={() => setTab(tabName)}>
+                {t[tabName]}
+              </button>
+            ))}
+          </div>
+
+          <div className="container page-transition" key={tab}>
+            {tab === 'dashboard' && dashboard && (
+              <div>
+                <div className="grid">
+                  <div className="metric" style={{ background: 'linear-gradient(135deg, #16a34a, #22c55e)' }}>
+                    <p>{t.todayRev}</p>
+                    <div className="value">₹{dashboard.today.totalRevenue.toFixed(0)}</div>
+                  </div>
+                  <div className="metric" style={{ background: 'linear-gradient(135deg, #f59e0b, #fbbf24)' }}>
+                    <p>{t.pendingAmt}</p>
+                    <div className="value">₹{dashboard.overall.totalPending.toFixed(0)}</div>
+                  </div>
+                  <div className="metric" style={{ background: 'linear-gradient(135deg, #3b82f6, #60a5fa)' }}>
+                    <p>{t.custCount}</p>
+                    <div className="value">{dashboard.overall.customers}</div>
+                  </div>
+                  <div className="metric" style={{ background: 'linear-gradient(135deg, #8b5cf6, #a78bfa)' }}>
+                    <p>{t.invCount}</p>
+                    <div className="value">{dashboard.overall.transactions}</div>
+                  </div>
+                </div>
+                <div className="card">
+                  <h2>{t.topCust}</h2>
+                  {dashboard.overall.topCustomers.map(c => (
+                    <div key={c._id} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.75rem 0', borderBottom: '1px solid #333' }}>
+                      <span>{c.name}</span>
+                      <span style={{ color: '#fbbf24', fontWeight: 'bold' }}>₹{c.totalPending}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tab === 'billing' && (
+              <div className="card">
+                <h2>{t.createInvoice}</h2>
+                <div className="form-group">
+                  <label>{t.selCust.replace(/--/g, '').trim()}</label>
+                  <select onChange={(e) => setSelectedCustomer(customers.find(c => c._id === e.target.value))}>
+                    <option>{t.selCust}</option>
+                    {customers.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
+                  </select>
+                  <button className="btn" style={{ width: '100%', marginTop: '0.5rem' }} onClick={() => setShowModal(true)}>{t.addCust}</button>
+                </div>
+
+                {selectedCustomer && <div style={{ background: '#2a2a2a', padding: '1rem', borderRadius: '5px', marginBottom: '1rem' }}><p><b>{selectedCustomer.name}</b></p><p style={{ fontSize: '0.85rem', color: '#999' }}>{selectedCustomer.phone}</p></div>}
+
+                <h3>{t.addItems}</h3>
+                <div className="item-form">
+                  <input placeholder={t.itemName} value={itemForm.name} onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })} />
+                  <input type="number" placeholder={t.price} value={itemForm.price} onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })} />
+                  <input type="number" placeholder={t.qty} value={itemForm.qty} onChange={(e) => setItemForm({ ...itemForm, qty: e.target.value })} />
+                </div>
+                <button className="btn" onClick={addItem}>{t.addItemBtn}</button>
+
+                {billItems.length > 0 && (
+                  <div className="item-list">
+                    {billItems.map(item => (
+                      <div key={item.id} className="item-row">
+                        <span>{item.name} x{item.quantity}</span>
+                        <span style={{ color: '#60a5fa' }}>₹{item.total.toFixed(2)}</span>
+                        <button className="btn btn-danger" style={{ padding: '0.25rem 0.75rem', fontSize: '0.85rem' }} onClick={() => setBillItems(billItems.filter(i => i.id !== item.id))}>{t.rmv}</button>
+                      </div>
+                    ))}
+                    <div className="total-row">{t.total}: ₹{getTotal().toFixed(2)}</div>
+                  </div>
+                )}
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '1rem' }}>
+                  <button className="btn btn-success" onClick={() => createInvoice('pending')} disabled={!selectedCustomer || billItems.length === 0}>{t.createPending}</button>
+                  <button className="btn btn-success" onClick={() => createInvoice('paid')} disabled={!selectedCustomer || billItems.length === 0}>{t.createPaid}</button>
+                </div>
+              </div>
+            )}
+
+            {tab === 'customers' && (
+              <div>
+                <button className="btn btn-success" onClick={() => setShowModal(true)} style={{ marginBottom: '1rem' }}>{t.addCust}</button>
+                <div className="grid">
+                  {customers.map(c => (
+                    <div key={c._id} className="card">
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}><h3>{c.name}</h3> <button className="btn btn-danger" style={{ padding: '0.25rem 0.5rem', fontSize: '0.8rem' }} onClick={() => deleteCustomer(c._id)}>{t.del}</button></div>
+                      <p style={{ fontSize: '0.9rem', color: '#999' }}>{c.phone}</p>
+                      <div style={{ background: '#2a2a2a', padding: '0.75rem', borderRadius: '5px', marginTop: '1rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div>
+                            <p style={{ fontSize: '0.85rem', color: '#999' }}>{t.pending}</p>
+                            <p style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#fbbf24' }}>₹{c.totalPending}</p>
+                          </div>
+                          {c.totalPending > 0 && (
+                            <a className="btn btn-warning" style={{ textDecoration: 'none', padding: '0.4rem 0.75rem', fontSize: '0.8rem' }} target="_blank" href={`https://wa.me/91${c.phone}?text=${encodeURIComponent('Hello ' + c.name + ',\n\nThis is a gentle reminder that an amount of Rs. ' + c.totalPending + ' is pending at Om Services.\n\nPlease clear it at your earliest convenience.\n\nThank you!')}`}>{t.reminder}</a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tab === 'invoices' && (
+              <div>
+                {transactions.length === 0 ? (
+                  <div className="card">{t.noInv}</div>
+                ) : (
+                  transactions.map(txn => (
+                    <div key={txn._id} className="card" style={{ marginBottom: '1rem' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                        <div><p style={{ fontSize: '0.85rem', color: '#999' }}>{t.invoiceTxt}</p><p><b>{txn.invoiceNumber}</b></p></div>
+                        <div><p style={{ fontSize: '0.85rem', color: '#999' }}>{t.custTxt}</p><p><b>{txn.customerName}</b></p></div>
+                        <div><p style={{ fontSize: '0.85rem', color: '#999' }}>{t.amountTxt}</p><p style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#60a5fa' }}>₹{txn.totalAmount.toFixed(2)}</p></div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <button className="btn" onClick={() => setInvoiceModal(txn)}>{t.view}</button>
+                        {txn.status === 'pending' ? (
+                          <button className="btn btn-success" onClick={() => changeStatus(txn._id, 'paid')}>{t.markPaid}</button>
+                        ) : (
+                          <button className="btn btn-warning" onClick={() => changeStatus(txn._id, 'pending')}>{t.markPending}</button>
+                        )}
+                        <a className="btn btn-success" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} target="_blank" href={`https://wa.me/91${txn.customerPhone}?text=*Computer Generated*%0A%0AHi ${encodeURIComponent(txn.customerName)},%0A%0AYour Purchase Details:%0A${(txn.items || []).map(i => '%E2%80%A2 ' + encodeURIComponent(i.name) + ' (Qty: ' + i.quantity + ')').join('%0A')}%0A%0A*Date:* ${encodeURIComponent(new Date(txn.dateTime || Date.now()).toLocaleDateString())}%0A*Amount:* ₹${txn.totalAmount.toFixed(2)}%0A*Status:* ${txn.status === 'paid' ? 'PAID' : 'PENDING'}%0A%0A${txn.status === 'pending' ? 'Please clear the pending payment at your earliest convenience.%0A%0A' : ''}Respectfully,%0A*Om Services*`}>📱 WhatsApp</a>
+                        <button className="btn btn-danger" onClick={() => deleteInvoice(txn._id)}>{t.del}</button>
+                        <span className={`status status-${txn.status}`}>{txn.status === 'paid' ? t.createPaid : t.createPending}</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {tab === 'settings' && (
+              <div className="card">
+                <h2>{t.ownerInfo}</h2>
+                <p><b>{t.name}:</b> Sunil Sukhdev Hadmode</p>
+                <p><b>WhatsApp:</b> 9011191917</p>
+                <p><b>Email:</b> sudarshan.deve@gmail.com</p>
+                <p><b>{t.shopInfo}:</b> Om Services</p>
+                <hr style={{ margin: '1.5rem 0', borderColor: '#333' }} />
+                <p style={{ fontSize: '0.85rem', color: '#999' }}>© 2024-2025 Om Services</p>
+                <p style={{ fontSize: '0.85rem', color: '#999' }}>All Rights Reserved. | Team Alum</p>
+                <p style={{ fontSize: '0.85rem', color: '#999', marginTop: '0.5rem' }}>For queries: sudarshan.deve@gmail.com</p>
+              </div>
+            )}
+          </div>
+
+          {/* Customer Modal */}
+          <div className={`modal ${showModal ? 'active' : ''}`}>
+            <div className="modal-content">
+              <h2>{t.addCust.replace('+ ', '')}</h2>
+              <form onSubmit={addCustomer}>
+                <div className="form-group">
+                  <label>{t.name}</label>
+                  <input value={customerForm.name} onChange={(e) => setCustomerForm({ ...customerForm, name: e.target.value })} placeholder={t.name} />
+                </div>
+                <div className="form-group">
+                  <label>{t.phone}</label>
+                  <input value={customerForm.phone} onChange={(e) => setCustomerForm({ ...customerForm, phone: e.target.value })} placeholder={t.phone} />
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button type="submit" className="btn btn-success">{t.add}</button>
+                  <button type="button" className="btn btn-danger" onClick={() => setShowModal(false)}>{t.cancel}</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          {invoiceModal && (
+            <div className="modal active">
+              <div className="modal-content">
+                <h2>{t.view}</h2>
+                <div className="invoice-preview">
+                  <h3>🛍️ Om Services</h3>
+                  <p><b>{t.invoiceTxt}:</b> {invoiceModal.invoiceNumber}</p>
+                  <p><b>Date:</b> {new Date(invoiceModal.dateTime).toLocaleDateString()}</p>
+                  <p><b>{t.custTxt}:</b> {invoiceModal.customerName}</p>
+                  <p><b>{t.phone}:</b> {invoiceModal.customerPhone}</p>
+                  <table className="invoice-table">
+                    <thead>
+                      <tr><th>{t.itemName}</th><th>{t.qty}</th><th>{t.price}</th><th>{t.total}</th></tr>
+                    </thead>
+                    <tbody>
+                      {invoiceModal.items.map((item, i) => (
+                        <tr key={i}><td>{item.name}</td><td>{item.quantity}</td><td>₹{item.price}</td><td>₹{item.total.toFixed(2)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p style={{ fontSize: '1.25rem', fontWeight: 'bold', marginTop: '1rem' }}>{t.total}: ₹{invoiceModal.totalAmount.toFixed(2)}</p>
+                  <p><b>Status:</b> {invoiceModal.status === 'paid' ? t.createPaid : t.createPending}</p>
+                  <hr />
+                  <p style={{ fontSize: '0.75rem', color: '#666', marginTop: '1rem' }}>© All Rights Reserved. | Team Alum</p>
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
+                  <button className="btn" onClick={() => downloadInvoice(invoiceModal)}>{t.dl}</button>
+                  <a className="btn btn-success" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} target="_blank" href={`https://wa.me/91${invoiceModal.customerPhone}?text=*Computer Generated*%0A%0AHi ${encodeURIComponent(invoiceModal.customerName)},%0A%0AYour Purchase Details:%0A${(invoiceModal.items || []).map(i => '%E2%80%A2 ' + encodeURIComponent(i.name) + ' (Qty: ' + i.quantity + ')').join('%0A')}%0A%0A*Date:* ${encodeURIComponent(new Date(invoiceModal.dateTime || Date.now()).toLocaleDateString())}%0A*Amount:* ₹${invoiceModal.totalAmount.toFixed(2)}%0A*Status:* ${invoiceModal.status === 'paid' ? 'PAID' : 'PENDING'}%0A%0A${invoiceModal.status === 'pending' ? 'Please clear the pending payment at your earliest convenience.%0A%0A' : ''}Respectfully,%0A*Om Services*`}>📱 WhatsApp</a>
+                  <button className="btn btn-danger" onClick={() => setInvoiceModal(null)}>{t.close}</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+
+</html>
