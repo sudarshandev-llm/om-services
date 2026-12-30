@@ -14,11 +14,11 @@ app.get("/", (req, res) => {
 
 // ==================== OWNER DETAILS ====================
 const OWNER = {
-  name: 'Sunil Sukhdev Hadmode',
-  phone: '9011191917',
-  email: 'sudarshan.deve@gmail.com',
-  shopName: 'Om Services',
-  whatsappNumber: '9011191917'
+  name: process.env.SHOP_OWNER_NAME || 'Shop Owner',
+  phone: process.env.SHOP_PHONE || '',
+  email: process.env.SHOP_EMAIL || 'sudarshan.deve@gmail.com',
+  shopName: process.env.SHOP_NAME || 'Om Services',
+  whatsappNumber: process.env.WHATSAPP_NUMBER || ''
 };
 
 // ==================== DATABASE ====================
@@ -173,9 +173,9 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log('='.repeat(70));
   console.log(`\n💻 Access on this PC: http://localhost:${PORT}`);
   console.log(`📱 Access on Mobile: http://${ipAddress}:${PORT}`);
-  console.log('\n👤 Owner: Sunil Sukhdev Hadmode');
-  console.log('📱 WhatsApp: 9011191917');
-  console.log('📧 Email: sudarshan.deve@gmail.com');
+  console.log(`\n👤 Owner: ${OWNER.name}`);
+  console.log(`📱 WhatsApp: ${OWNER.whatsappNumber || '(set WHATSAPP_NUMBER env var)'}`);
+  console.log(`📧 Email: ${OWNER.email}`);
   console.log(`\n🎯 Just open your browser to the links above!`);
   console.log('\n💡 Everything is ready - Backend + Frontend + Database');
   console.log('\n🔐 © All Rights Reserved. | Team Alum');
